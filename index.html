@@ -1,840 +1,680 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-  <title>Reto de programación: Secuencias y Bucles</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reto: instrucciones exactas</title>
 
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
+    * { box-sizing: border-box; }
+
+    :root {
+      --blue: #176bff;
+      --dark: #12375f;
+      --sky: #dff4ff;
+      --line: #8ec9eb;
+      --green: #168b55;
+      --red: #d83b3b;
+      --yellow: #f0ad1e;
     }
 
     body {
+      margin: 0;
       min-height: 100vh;
-      padding: 20px;
+      display: grid;
+      place-items: center;
+      padding: 18px;
       font-family: Arial, Helvetica, sans-serif;
       color: #10213c;
-      background: linear-gradient(135deg, #dff2ff, #ffffff);
+      background: linear-gradient(135deg, #eaf6ff, #ffffff);
     }
 
-    .contenedor-principal {
-      width: min(1400px, 100%);
-      margin: auto;
-      padding: 25px;
-      border: 5px solid #66afe0;
-      border-radius: 20px;
-      background: #ffffff;
-      box-shadow: 0 15px 40px rgba(16, 33, 60, 0.16);
+    .app {
+      width: min(1120px, 100%);
+      overflow: hidden;
+      border: 4px solid #69b7e6;
+      border-radius: 24px;
+      background: #fff;
+      box-shadow: 0 18px 50px rgba(16, 33, 60, .16);
     }
 
-    .encabezado {
-      margin-bottom: 25px;
+    header {
+      padding: 20px 20px 14px;
       text-align: center;
+      border-bottom: 1px solid #d7edf9;
+      background: linear-gradient(90deg, #f3fbff, #fff);
     }
 
-    .etiqueta {
+    .badge {
       display: inline-block;
-      margin-bottom: 10px;
-      padding: 8px 35px;
-      border-radius: 10px;
-      color: #ffffff;
-      background: #176bff;
-      font-size: 1.25rem;
-      font-weight: 800;
-      letter-spacing: 2px;
+      margin-bottom: 8px;
+      padding: 7px 22px;
+      border-radius: 999px;
+      color: #fff;
+      background: var(--blue);
+      font-weight: 900;
+      letter-spacing: 1px;
     }
 
     h1 {
-      margin-bottom: 8px;
-      font-size: clamp(2rem, 4vw, 3.5rem);
-      text-transform: uppercase;
+      margin: 0;
+      font-size: clamp(2rem, 4vw, 3.3rem);
     }
 
-    .pregunta {
-      font-size: clamp(1rem, 2vw, 1.45rem);
+    .subtitle {
+      margin: 8px 0 0;
+      color: #3c5e7d;
+      font-size: 1.05rem;
       font-weight: 700;
-      color: #24517c;
     }
 
-    .contenido {
+    .content {
       display: grid;
-      grid-template-columns: minmax(480px, 1.25fr) minmax(350px, 0.75fr);
-      gap: 25px;
-      align-items: start;
+      grid-template-columns: 1.25fr .75fr;
+      gap: 22px;
+      padding: 22px;
     }
 
-    .panel {
-      padding: 22px;
-      border: 2px solid #c8e4f7;
+    .card {
+      padding: 18px;
+      border: 2px solid #cce9f8;
       border-radius: 18px;
       background: #f8fcff;
     }
 
-    .panel h2 {
-      margin-bottom: 15px;
+    .card h2 {
+      margin: 0 0 14px;
       text-align: center;
-      font-size: 1.35rem;
+      font-size: 1.25rem;
     }
 
-    /* TABLERO */
-
-    .tablero {
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      width: min(100%, 720px);
-      margin: auto;
-      overflow: hidden;
-      border: 5px solid #10213c;
-      border-radius: 12px;
-      background: #ffffff;
-    }
-
-    .casilla {
+    /* ESCENARIO */
+    .track {
       position: relative;
-      aspect-ratio: 1 / 1;
-      border: 1px solid #93b9d3;
-      background: #ffffff;
-    }
-
-    .casilla:nth-child(even) {
-      background: #eef8ff;
-    }
-
-    .obstaculo {
+      height: 330px;
+      overflow: hidden;
+      border: 3px solid var(--dark);
+      border-radius: 16px;
       background:
-        repeating-linear-gradient(
-          45deg,
-          #163b68,
-          #163b68 10px,
-          #24517c 10px,
-          #24517c 20px
-        ) !important;
+        radial-gradient(circle at 20% 25%, rgba(23,107,255,.07) 0 5px, transparent 6px),
+        linear-gradient(#fff, #f2faff);
     }
 
-    .meta::after {
-      content: "⭐";
+    .cloud {
       position: absolute;
-      inset: 0;
-      display: grid;
-      place-items: center;
-      font-size: clamp(2rem, 5vw, 4rem);
-      animation: brillo 1.1s infinite alternate;
+      top: 36px;
+      left: 80px;
+      width: 75px;
+      height: 24px;
+      border-radius: 30px;
+      background: #dff4ff;
+      box-shadow: 26px -10px 0 3px #dff4ff, 50px 0 0 #dff4ff;
+      opacity: .9;
     }
 
-    @keyframes brillo {
-      from {
-        transform: scale(0.9);
-      }
-
-      to {
-        transform: scale(1.08);
-      }
+    .floor {
+      position: absolute;
+      right: 0;
+      bottom: 66px;
+      left: 0;
+      height: 6px;
+      background: var(--dark);
     }
 
+    .door {
+      position: absolute;
+      left: 85%;
+      bottom: 71px;
+      width: 94px;
+      height: 154px;
+      transform: translateX(-50%);
+      border: 7px solid #8a5a2b;
+      border-radius: 9px 9px 0 0;
+      background: linear-gradient(90deg, #d89a59, #bd793b);
+      box-shadow: inset -12px 0 rgba(0,0,0,.08);
+    }
+
+    .door::before {
+      content: "META";
+      position: absolute;
+      top: -38px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: var(--blue);
+      font-weight: 900;
+      letter-spacing: 1px;
+    }
+
+    .door::after {
+      content: "";
+      position: absolute;
+      top: 72px;
+      right: 12px;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #ffd45c;
+      box-shadow: 0 0 0 2px rgba(0,0,0,.12);
+    }
+
+    /* ROBOT SVG */
     #robot {
       position: absolute;
-      z-index: 5;
-      display: grid;
-      place-items: center;
-      width: calc(100% / 6);
-      aspect-ratio: 1 / 1;
-      font-size: clamp(2.1rem, 5vw, 4rem);
-      transition:
-        left 0.45s ease,
-        top 0.45s ease,
-        transform 0.3s ease;
-      user-select: none;
+      left: 10%;
+      bottom: 71px;
+      z-index: 4;
+      width: 104px;
+      height: 132px;
+      transform: translateX(-50%);
+      transition: left .55s ease;
+      filter: drop-shadow(0 8px 5px rgba(0,0,0,.16));
+    }
+
+    #robot svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .robot-eye {
+      animation: blink 4s infinite;
+      transform-origin: center;
+    }
+
+    @keyframes blink {
+      0%, 46%, 50%, 100% { transform: scaleY(1); }
+      48% { transform: scaleY(.12); }
+    }
+
+    .start-label {
+      position: absolute;
+      left: 10%;
+      bottom: 22px;
+      transform: translateX(-50%);
+      padding: 5px 14px;
+      border-radius: 999px;
+      color: #fff;
+      background: var(--blue);
+      font-size: .8rem;
+      font-weight: 900;
+      letter-spacing: .6px;
+    }
+
+    /* NUMERACIÓN DE PASOS */
+    .step-scale {
+      position: absolute;
+      inset: 0;
       pointer-events: none;
     }
 
-    .zona-tablero {
-      position: relative;
+    .step {
+      position: absolute;
+      bottom: 13px;
+      transform: translateX(-50%);
+      text-align: center;
+      color: #45637f;
+      font-size: .82rem;
+      font-weight: 900;
+    }
+
+    .step:nth-child(1) { left: 25%; }
+    .step:nth-child(2) { left: 40%; }
+    .step:nth-child(3) { left: 55%; }
+    .step:nth-child(4) { left: 70%; }
+    .step:nth-child(5) { left: 85%; }
+
+    .step::before {
+      content: "";
+      position: absolute;
+      top: -15px;
+      left: 50%;
+      width: 2px;
+      height: 11px;
+      transform: translateX(-50%);
+      background: var(--line);
+    }
+
+    .message {
+      min-height: 76px;
+      margin-top: 14px;
+      padding: 14px;
+      border-left: 6px solid var(--blue);
+      border-radius: 10px;
+      background: #e8f4ff;
+      font-weight: 800;
+      line-height: 1.45;
     }
 
     /* CONTROLES */
-
-    .estado {
-      min-height: 65px;
-      margin-bottom: 16px;
-      padding: 14px;
-      border-left: 6px solid #176bff;
-      border-radius: 10px;
-      background: #e8f4ff;
-      font-size: 1rem;
-      font-weight: 700;
-      line-height: 1.4;
+    .toggle {
+      width: 100%;
+      margin-bottom: 14px;
+      background: var(--blue);
     }
 
-    .botones {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      margin-bottom: 18px;
+    .controls {
+      display: none;
+      animation: show .3s ease;
     }
 
-    button {
-      padding: 13px 10px;
-      border: none;
-      border-radius: 11px;
-      color: #ffffff;
-      background: #176bff;
-      font-size: 1rem;
-      font-weight: 800;
-      cursor: pointer;
-      transition:
-        transform 0.2s ease,
-        filter 0.2s ease;
+    .controls.visible { display: block; }
+
+    @keyframes show {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
-    button:hover {
-      transform: translateY(-2px);
-      filter: brightness(1.08);
-    }
-
-    button:disabled {
-      cursor: not-allowed;
-      opacity: 0.55;
-      transform: none;
-    }
-
-    .secundario {
-      background: #24517c;
-    }
-
-    .peligro {
-      background: #d83b3b;
-    }
-
-    .exito {
-      background: #168b55;
-    }
-
-    .comandos {
-      min-height: 160px;
-      max-height: 220px;
-      margin-bottom: 15px;
-      padding: 12px;
-      overflow-y: auto;
-      border: 2px dashed #66afe0;
-      border-radius: 12px;
-      background: #ffffff;
-    }
-
-    .comando {
-      display: inline-block;
-      margin: 5px;
-      padding: 9px 12px;
-      border-radius: 9px;
-      color: #ffffff;
-      background: #24517c;
-      font-weight: 700;
-    }
-
-    .sin-comandos {
-      color: #6c7c8e;
+    .question {
+      margin-bottom: 13px;
       text-align: center;
-      line-height: 130px;
+      font-size: 1.08rem;
+      font-weight: 900;
     }
 
-    .grupo-ejecucion {
+    .buttons {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
     }
 
-    .bucle {
-      margin-top: 18px;
-      padding: 15px;
-      border-radius: 14px;
-      background: #fff6d8;
-      border: 2px solid #f3c845;
-    }
-
-    .bucle h3 {
-      margin-bottom: 10px;
-      text-align: center;
-    }
-
-    .bucle-controles {
-      display: grid;
-      grid-template-columns: 1fr 90px;
-      gap: 10px;
-    }
-
-    select {
-      width: 100%;
-      padding: 11px;
-      border: 2px solid #66afe0;
-      border-radius: 9px;
-      font-size: 1rem;
-      font-weight: 700;
-      background: #ffffff;
-    }
-
-    .leyenda {
-      display: flex;
-      justify-content: center;
-      gap: 20px;
-      margin-top: 15px;
-      font-weight: 700;
-    }
-
-    .explicacion {
-      margin-top: 20px;
-      padding: 15px;
+    button {
+      padding: 13px 10px;
+      border: 0;
       border-radius: 12px;
-      background: #edf8ff;
-      line-height: 1.55;
+      color: #fff;
+      background: var(--blue);
+      font-size: 1rem;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform .18s ease, filter .18s ease, opacity .18s ease;
     }
 
-    .explicacion strong {
-      color: #176bff;
+    button:hover:not(:disabled) {
+      transform: translateY(-2px);
+      filter: brightness(1.06);
     }
 
-    @media (max-width: 950px) {
-      .contenido {
-        grid-template-columns: 1fr;
-      }
-
-      .zona-tablero {
-        max-width: 700px;
-        margin: auto;
-      }
+    button:disabled {
+      cursor: not-allowed;
+      opacity: .48;
     }
 
-    @media (max-width: 600px) {
-      body {
-        padding: 8px;
-      }
+    .wide { grid-column: 1 / -1; }
+    .danger { background: var(--red); }
+    .success { background: var(--green); }
+    .secondary { background: #315b84; }
 
-      .contenedor-principal {
-        padding: 13px;
-      }
+    .validation {
+      display: none;
+      margin-top: 14px;
+      padding: 13px;
+      border-radius: 12px;
+      font-weight: 800;
+      line-height: 1.42;
+    }
 
-      .botones,
-      .grupo-ejecucion {
-        grid-template-columns: 1fr;
-      }
+    .validation.show { display: block; }
+    .validation.error { background: #ffe5e5; border: 2px solid #ef9c9c; color: #8c2020; }
+    .validation.warning { background: #fff4d4; border: 2px solid #f4ca63; color: #705000; }
+    .validation.success { background: #dff8eb; border: 2px solid #85d0aa; color: #0b5d38; }
 
-      .contenido {
-        min-width: 0;
-      }
+    .concept {
+      display: none;
+      margin-top: 15px;
+      padding: 14px;
+      border: 2px solid #f1ce54;
+      border-radius: 12px;
+      background: #fff8dc;
+      font-weight: 700;
+      line-height: 1.45;
+    }
 
-      .panel {
-        padding: 12px;
-      }
+    .concept strong { color: var(--blue); }
+
+    @media (max-width: 850px) {
+      .content { grid-template-columns: 1fr; }
+      .track { height: 320px; }
     }
   </style>
 </head>
 
 <body>
-
-  <main class="contenedor-principal">
-
-    <header class="encabezado">
-      <div class="etiqueta">RETO</div>
-
-      <h1>Secuencias y bucles</h1>
-
-      <p class="pregunta">
-        ¿Qué instrucciones necesita el robot para llegar hasta la estrella?
-      </p>
+  <main class="app">
+    <header>
+      <div class="badge">RETO INICIAL</div>
+      <h1>Programemos al robot</h1>
+      <p class="subtitle">Las computadoras no adivinan: ejecutan instrucciones exactas.</p>
     </header>
 
-    <section class="contenido">
+    <section class="content">
+      <article class="card">
+        <h2>🤖 Guía al robot hasta la puerta</h2>
 
-      <!-- TABLERO -->
-      <article class="panel">
+        <div class="track">
+          <div class="cloud"></div>
+          <div class="door"></div>
+          <div class="floor"></div>
+          <div class="start-label">INICIO</div>
 
-        <h2>🤖 Tablero del robot</h2>
+          <div id="robot" aria-label="Robot">
+            <svg viewBox="0 0 120 150" role="img">
+              <defs>
+                <linearGradient id="headGradient" x1="0" x2="1">
+                  <stop offset="0" stop-color="#eaf9ff"/>
+                  <stop offset="1" stop-color="#9fdcff"/>
+                </linearGradient>
+                <linearGradient id="bodyGradient" x1="0" x2="1">
+                  <stop offset="0" stop-color="#69c8f5"/>
+                  <stop offset="1" stop-color="#176bff"/>
+                </linearGradient>
+              </defs>
 
-        <div class="zona-tablero" id="zonaTablero">
+              <line x1="60" y1="17" x2="60" y2="5" stroke="#12375f" stroke-width="5" stroke-linecap="round"/>
+              <circle cx="60" cy="4" r="6" fill="#176bff" stroke="#12375f" stroke-width="3"/>
 
-          <div class="tablero" id="tablero"></div>
+              <rect x="22" y="18" width="76" height="52" rx="19"
+                    fill="url(#headGradient)" stroke="#12375f" stroke-width="5"/>
+              <rect x="14" y="34" width="9" height="22" rx="4" fill="#69c8f5" stroke="#12375f" stroke-width="4"/>
+              <rect x="97" y="34" width="9" height="22" rx="4" fill="#69c8f5" stroke="#12375f" stroke-width="4"/>
 
-          <div id="robot">🤖</div>
+              <circle class="robot-eye" cx="44" cy="43" r="8" fill="#176bff"/>
+              <circle class="robot-eye" cx="76" cy="43" r="8" fill="#176bff"/>
+              <path d="M45 57 Q60 67 75 57" fill="none" stroke="#12375f" stroke-width="4" stroke-linecap="round"/>
 
-        </div>
+              <rect x="28" y="72" width="64" height="52" rx="14"
+                    fill="url(#bodyGradient)" stroke="#12375f" stroke-width="5"/>
+              <circle cx="60" cy="91" r="9" fill="#fff" stroke="#12375f" stroke-width="3"/>
+              <rect x="43" y="106" width="34" height="7" rx="3.5" fill="#dff4ff"/>
 
-        <div class="leyenda">
-          <span>🤖 Inicio</span>
-          <span>⭐ Meta</span>
-          <span>🟦 Obstáculo</span>
-        </div>
+              <rect x="8" y="76" width="18" height="48" rx="9"
+                    fill="#dff4ff" stroke="#12375f" stroke-width="5" transform="rotate(7 17 100)"/>
+              <rect x="94" y="76" width="18" height="48" rx="9"
+                    fill="#dff4ff" stroke="#12375f" stroke-width="5" transform="rotate(-7 103 100)"/>
 
-      </article>
-
-      <!-- CONTROLES -->
-      <aside class="panel">
-
-        <h2>🧩 Construye el algoritmo</h2>
-
-        <div class="estado" id="estado">
-          Agrega instrucciones y luego ejecuta la secuencia.
-        </div>
-
-        <div class="botones">
-          <button onclick="agregarComando('AVANZAR')">
-            ⬆ Avanzar
-          </button>
-
-          <button onclick="agregarComando('IZQUIERDA')">
-            ↶ Girar izquierda
-          </button>
-
-          <button onclick="agregarComando('DERECHA')">
-            ↷ Girar derecha
-          </button>
-
-          <button class="peligro" onclick="borrarUltimo()">
-            ⌫ Borrar último
-          </button>
-        </div>
-
-        <h2>Secuencia de instrucciones</h2>
-
-        <div class="comandos" id="listaComandos">
-          <p class="sin-comandos">
-            Aún no hay instrucciones.
-          </p>
-        </div>
-
-        <div class="grupo-ejecucion">
-          <button class="exito" onclick="ejecutarSecuencia()">
-            ▶ Ejecutar secuencia
-          </button>
-
-          <button class="secundario" onclick="reiniciar()">
-            ↻ Reiniciar
-          </button>
-        </div>
-
-        <div class="bucle">
-
-          <h3>🔁 Crear un bucle</h3>
-
-          <div class="bucle-controles">
-
-            <select id="cantidadBucle">
-              <option value="2">Repetir 2 veces</option>
-              <option value="3">Repetir 3 veces</option>
-              <option value="4" selected>Repetir 4 veces</option>
-              <option value="5">Repetir 5 veces</option>
-            </select>
-
-            <button onclick="agregarBucle()">
-              Añadir
-            </button>
-
+              <rect x="36" y="120" width="19" height="27" rx="7"
+                    fill="#dff4ff" stroke="#12375f" stroke-width="5"/>
+              <rect x="65" y="120" width="19" height="27" rx="7"
+                    fill="#dff4ff" stroke="#12375f" stroke-width="5"/>
+            </svg>
           </div>
 
-          <p style="margin-top: 10px; text-align: center;">
-            El bucle repetirá la instrucción <strong>Avanzar</strong>.
-          </p>
-
+          <div class="step-scale" aria-label="Escala de pasos">
+            <div class="step">1</div>
+            <div class="step">2</div>
+            <div class="step">3</div>
+            <div class="step">4</div>
+            <div class="step">5</div>
+          </div>
         </div>
 
-        <div class="explicacion">
-          <strong>Secuencia:</strong> instrucciones ejecutadas en un orden
-          determinado.
-          <br><br>
-          <strong>Bucle:</strong> permite repetir una instrucción varias veces
-          sin escribirla una por una.
+        <div id="message" class="message">
+          Pregunta al grupo: ¿Qué instrucción le darían al robot para llegar a la puerta?
+        </div>
+      </article>
+
+      <aside class="card">
+        <button id="toggleButton" class="toggle" onclick="toggleInstructions()">
+          👁 Mostrar instrucciones
+        </button>
+
+        <div id="controls" class="controls">
+          <h2>🧩 Elige una instrucción</h2>
+          <div class="question">¿Qué debe hacer el robot?</div>
+
+          <div class="buttons">
+            <button id="walkButton" class="danger wide" onclick="walkWithoutNumber()">CAMINA</button>
+            <button class="step-button" onclick="moveSteps(1)">DA 1 PASO</button>
+            <button class="step-button" onclick="moveSteps(2)">DA 2 PASOS</button>
+            <button class="step-button" onclick="moveSteps(3)">DA 3 PASOS</button>
+            <button class="step-button" onclick="moveSteps(4)">DA 4 PASOS</button>
+            <button class="step-button success wide" onclick="moveSteps(5)">DA 5 PASOS</button>
+            <button id="resetButton" class="secondary wide" onclick="resetActivity()">↻ REINICIAR</button>
+          </div>
+
+          <div id="validation" class="validation"></div>
         </div>
 
+        <div id="concept" class="concept">
+          <strong>Conclusión:</strong><br>
+          “Camina” es una instrucción incompleta. “Da 1 paso” es una instrucción
+          clara, pero no permite alcanzar la meta. La instrucción correcta debe ser
+          precisa y suficiente para cumplir el objetivo.
+        </div>
       </aside>
-
     </section>
-
   </main>
 
   <script>
-    const FILAS = 5;
-    const COLUMNAS = 6;
+    const robot = document.getElementById("robot");
+    const message = document.getElementById("message");
+    const controls = document.getElementById("controls");
+    const toggleButton = document.getElementById("toggleButton");
+    const validation = document.getElementById("validation");
+    const concept = document.getElementById("concept");
+    const stepButtons = document.querySelectorAll(".step-button");
+    const walkButton = document.getElementById("walkButton");
+    const resetButton = document.getElementById("resetButton");
 
-    const inicio = {
-      fila: 4,
-      columna: 0,
-      direccion: 0
+    const START_POSITION = 10;
+    const STEP_POSITIONS = {
+      0: 10,
+      1: 25,
+      2: 40,
+      3: 55,
+      4: 70,
+      5: 85
     };
 
-    const meta = {
-      fila: 0,
-      columna: 5
-    };
+    let currentSteps = 0;
+    let isMoving = false;
+    let instructionsVisible = false;
 
-    /*
-      Dirección:
-      0 = derecha
-      1 = abajo
-      2 = izquierda
-      3 = arriba
-    */
+    function toggleInstructions() {
+      instructionsVisible = !instructionsVisible;
+      controls.classList.toggle("visible", instructionsVisible);
 
-    const obstaculos = [
-      [0, 1],
-      [0, 2],
-      [1, 1],
-      [1, 4],
-      [2, 3],
-      [3, 1],
-      [3, 3],
-      [4, 4]
-    ];
+      toggleButton.innerHTML = instructionsVisible
+        ? "🙈 Ocultar instrucciones"
+        : "👁 Mostrar instrucciones";
 
-    let robot = { ...inicio };
-    let comandos = [];
-    let ejecutando = false;
-
-    const tablero = document.getElementById("tablero");
-    const robotElemento = document.getElementById("robot");
-    const listaComandos = document.getElementById("listaComandos");
-    const estado = document.getElementById("estado");
-
-    function crearTablero() {
-      tablero.innerHTML = "";
-
-      for (let fila = 0; fila < FILAS; fila++) {
-        for (let columna = 0; columna < COLUMNAS; columna++) {
-          const casilla = document.createElement("div");
-          casilla.classList.add("casilla");
-
-          const esObstaculo = obstaculos.some(
-            ([f, c]) => f === fila && c === columna
-          );
-
-          if (esObstaculo) {
-            casilla.classList.add("obstaculo");
-          }
-
-          if (fila === meta.fila && columna === meta.columna) {
-            casilla.classList.add("meta");
-          }
-
-          tablero.appendChild(casilla);
-        }
-      }
-
-      actualizarRobot();
-    }
-
-    function actualizarRobot() {
-      const anchoCasilla = tablero.clientWidth / COLUMNAS;
-      const altoCasilla = tablero.clientHeight / FILAS;
-
-      robotElemento.style.left =
-        `${robot.columna * anchoCasilla}px`;
-
-      robotElemento.style.top =
-        `${robot.fila * altoCasilla}px`;
-
-      robotElemento.style.width = `${anchoCasilla}px`;
-      robotElemento.style.height = `${altoCasilla}px`;
-
-      robotElemento.style.transform =
-        `rotate(${robot.direccion * 90}deg)`;
-    }
-
-    function agregarComando(tipo) {
-      if (ejecutando) return;
-
-      comandos.push({
-        tipo
-      });
-
-      mostrarComandos();
-    }
-
-    function agregarBucle() {
-      if (ejecutando) return;
-
-      const cantidad = Number(
-        document.getElementById("cantidadBucle").value
-      );
-
-      comandos.push({
-        tipo: "BUCLE",
-        cantidad
-      });
-
-      mostrarComandos();
-    }
-
-    function borrarUltimo() {
-      if (ejecutando) return;
-
-      comandos.pop();
-      mostrarComandos();
-    }
-
-    function mostrarComandos() {
-      listaComandos.innerHTML = "";
-
-      if (comandos.length === 0) {
-        listaComandos.innerHTML = `
-          <p class="sin-comandos">
-            Aún no hay instrucciones.
-          </p>
-        `;
-        return;
-      }
-
-      comandos.forEach((comando, indice) => {
-        const elemento = document.createElement("span");
-        elemento.classList.add("comando");
-
-        if (comando.tipo === "AVANZAR") {
-          elemento.textContent = `${indice + 1}. ⬆ Avanzar`;
-        }
-
-        if (comando.tipo === "IZQUIERDA") {
-          elemento.textContent = `${indice + 1}. ↶ Girar izquierda`;
-        }
-
-        if (comando.tipo === "DERECHA") {
-          elemento.textContent = `${indice + 1}. ↷ Girar derecha`;
-        }
-
-        if (comando.tipo === "BUCLE") {
-          elemento.textContent =
-            `${indice + 1}. 🔁 Repetir ${comando.cantidad} veces [Avanzar]`;
-        }
-
-        listaComandos.appendChild(elemento);
-      });
-    }
-
-    function esperar(milisegundos) {
-      return new Promise(resolve => {
-        setTimeout(resolve, milisegundos);
-      });
-    }
-
-    async function ejecutarSecuencia() {
-      if (ejecutando || comandos.length === 0) {
-        if (comandos.length === 0) {
-          mostrarEstado(
-            "Primero debes agregar instrucciones.",
-            "advertencia"
-          );
-        }
-
-        return;
-      }
-
-      ejecutando = true;
-      robot = { ...inicio };
-      actualizarRobot();
-
-      mostrarEstado(
-        "Ejecutando el algoritmo paso a paso...",
-        "normal"
-      );
-
-      await esperar(600);
-
-      for (const comando of comandos) {
-        if (comando.tipo === "AVANZAR") {
-          const puedeContinuar = await avanzar();
-
-          if (!puedeContinuar) {
-            ejecutando = false;
-            return;
-          }
-        }
-
-        if (comando.tipo === "IZQUIERDA") {
-          robot.direccion =
-            (robot.direccion + 3) % 4;
-
-          actualizarRobot();
-          await esperar(600);
-        }
-
-        if (comando.tipo === "DERECHA") {
-          robot.direccion =
-            (robot.direccion + 1) % 4;
-
-          actualizarRobot();
-          await esperar(600);
-        }
-
-        if (comando.tipo === "BUCLE") {
-          for (let i = 0; i < comando.cantidad; i++) {
-            mostrarEstado(
-              `Bucle: repetición ${i + 1} de ${comando.cantidad}.`,
-              "normal"
-            );
-
-            const puedeContinuar = await avanzar();
-
-            if (!puedeContinuar) {
-              ejecutando = false;
-              return;
-            }
-          }
-        }
-
-        if (llegoMeta()) {
-          mostrarEstado(
-            "¡Excelente! El robot llegó a la meta. Algoritmo correcto.",
-            "exito"
-          );
-
-          ejecutando = false;
-          return;
-        }
-      }
-
-      if (!llegoMeta()) {
-        mostrarEstado(
-          "La secuencia terminó, pero el robot no llegó a la meta. Revisa el algoritmo.",
-          "advertencia"
+      if (instructionsVisible) {
+        setMessage(
+          "Elige una instrucción. Observa si contiene toda la información necesaria.",
+          "normal"
         );
+      } else {
+        hideValidation();
       }
-
-      ejecutando = false;
     }
 
-    async function avanzar() {
-      let nuevaFila = robot.fila;
-      let nuevaColumna = robot.columna;
-
-      if (robot.direccion === 0) {
-        nuevaColumna++;
-      }
-
-      if (robot.direccion === 1) {
-        nuevaFila++;
-      }
-
-      if (robot.direccion === 2) {
-        nuevaColumna--;
-      }
-
-      if (robot.direccion === 3) {
-        nuevaFila--;
-      }
-
-      const fueraDelTablero =
-        nuevaFila < 0 ||
-        nuevaFila >= FILAS ||
-        nuevaColumna < 0 ||
-        nuevaColumna >= COLUMNAS;
-
-      if (fueraDelTablero) {
-        mostrarEstado(
-          "¡Bug! El robot intentó salir del tablero.",
-          "error"
-        );
-
-        sacudirRobot();
-        return false;
-      }
-
-      const hayObstaculo = obstaculos.some(
-        ([fila, columna]) =>
-          fila === nuevaFila &&
-          columna === nuevaColumna
-      );
-
-      if (hayObstaculo) {
-        mostrarEstado(
-          "¡Bug! El robot chocó con un obstáculo. Debemos corregir la secuencia.",
-          "error"
-        );
-
-        sacudirRobot();
-        return false;
-      }
-
-      robot.fila = nuevaFila;
-      robot.columna = nuevaColumna;
-
-      actualizarRobot();
-      await esperar(650);
-
-      return true;
-    }
-
-    function llegoMeta() {
-      return (
-        robot.fila === meta.fila &&
-        robot.columna === meta.columna
-      );
-    }
-
-    function mostrarEstado(mensaje, tipo) {
-      estado.textContent = mensaje;
-
-      const estilos = {
-        normal: {
-          fondo: "#e8f4ff",
-          borde: "#176bff",
-          texto: "#10213c"
-        },
-        exito: {
-          fondo: "#dff8eb",
-          borde: "#168b55",
-          texto: "#0b5d38"
-        },
-        error: {
-          fondo: "#ffe5e5",
-          borde: "#d83b3b",
-          texto: "#8c2020"
-        },
-        advertencia: {
-          fondo: "#fff4d4",
-          borde: "#f0ad1e",
-          texto: "#705000"
-        }
+    function setMessage(text, type) {
+      const styles = {
+        normal: ["#e8f4ff", "#176bff", "#10213c"],
+        error: ["#ffe5e5", "#d83b3b", "#8c2020"],
+        warning: ["#fff4d4", "#f0ad1e", "#705000"],
+        success: ["#dff8eb", "#168b55", "#0b5d38"]
       };
 
-      const estilo = estilos[tipo] || estilos.normal;
+      const [background, border, color] = styles[type] || styles.normal;
 
-      estado.style.background = estilo.fondo;
-      estado.style.borderLeftColor = estilo.borde;
-      estado.style.color = estilo.texto;
+      message.textContent = text;
+      message.style.background = background;
+      message.style.borderLeftColor = border;
+      message.style.color = color;
     }
 
-    function sacudirRobot() {
-      robotElemento.animate(
-        [
-          { transform: `rotate(${robot.direccion * 90}deg) translateX(0)` },
-          { transform: `rotate(${robot.direccion * 90}deg) translateX(-8px)` },
-          { transform: `rotate(${robot.direccion * 90}deg) translateX(8px)` },
-          { transform: `rotate(${robot.direccion * 90}deg) translateX(0)` }
-        ],
-        {
-          duration: 450,
-          iterations: 2
-        }
+    function showValidation(text, type) {
+      validation.textContent = text;
+      validation.className = `validation show ${type}`;
+    }
+
+    function hideValidation() {
+      validation.className = "validation";
+      validation.textContent = "";
+    }
+
+    function setButtonsDisabled(disabled) {
+      stepButtons.forEach(button => button.disabled = disabled);
+      walkButton.disabled = disabled;
+      resetButton.disabled = disabled;
+    }
+
+    function walkWithoutNumber() {
+      if (isMoving) {
+        showValidation("Espera a que el robot termine el movimiento actual.", "warning");
+        return;
+      }
+
+      const temporaryPosition = Math.min(STEP_POSITIONS[currentSteps] + 4, 85);
+      robot.style.left = temporaryPosition + "%";
+
+      setTimeout(() => {
+        robot.style.left = STEP_POSITIONS[currentSteps] + "%";
+      }, 450);
+
+      setMessage(
+        "❌ El robot intentó caminar, pero se detuvo porque no sabe cuántos pasos debe dar.",
+        "error"
       );
+
+      showValidation(
+        "Instrucción incompleta: debes indicar una cantidad exacta de pasos.",
+        "error"
+      );
+
+      concept.style.display = "block";
     }
 
-    function reiniciar() {
-      ejecutando = false;
-      comandos = [];
-      robot = { ...inicio };
+    function moveSteps(numberOfSteps) {
+      if (isMoving) {
+        showValidation(
+          "Espera: el robot todavía está ejecutando la instrucción anterior.",
+          "warning"
+        );
+        return;
+      }
 
-      mostrarComandos();
-      actualizarRobot();
+      if (!Number.isInteger(numberOfSteps) || numberOfSteps < 1 || numberOfSteps > 5) {
+        showValidation(
+          "La cantidad de pasos debe estar entre 1 y 5.",
+          "error"
+        );
+        return;
+      }
 
-      mostrarEstado(
-        "Agrega instrucciones y luego ejecuta la secuencia.",
+      if (currentSteps >= 5) {
+        showValidation(
+          "El robot ya llegó a la meta. Presiona “Reiniciar” para comenzar de nuevo.",
+          "success"
+        );
+        return;
+      }
+
+      const remainingSteps = 5 - currentSteps;
+
+      if (numberOfSteps > remainingSteps) {
+        showValidation(
+          `No se puede avanzar ${numberOfSteps} pasos porque solo faltan ${remainingSteps}. ` +
+          "El robot no debe sobrepasar la puerta.",
+          "error"
+        );
+
+        setMessage(
+          `❌ Instrucción no válida: desde la posición actual solo faltan ${remainingSteps} ` +
+          `paso${remainingSteps > 1 ? "s" : ""} para llegar a la meta.`,
+          "error"
+        );
+        return;
+      }
+
+      isMoving = true;
+      setButtonsDisabled(true);
+      hideValidation();
+
+      const previousSteps = currentSteps;
+      currentSteps += numberOfSteps;
+
+      robot.style.left = STEP_POSITIONS[currentSteps] + "%";
+
+      if (currentSteps < 5) {
+        const stillMissing = 5 - currentSteps;
+
+        setMessage(
+          `⚠️ El robot avanzó ${numberOfSteps} paso${numberOfSteps > 1 ? "s" : ""}, ` +
+          `pero todavía no llegó a la meta.`,
+          "warning"
+        );
+
+        if (previousSteps === 0) {
+          showValidation(
+            `La instrucción “Da ${numberOfSteps} paso${numberOfSteps > 1 ? "s" : ""}” es clara y precisa, ` +
+            `pero no es la instrucción correcta para llegar a la puerta. ` +
+            `El robot está en el paso ${currentSteps} y faltan ${stillMissing}.`,
+            "warning"
+          );
+        } else {
+          showValidation(
+            `El robot avanzó ${numberOfSteps} paso${numberOfSteps > 1 ? "s" : ""} más y ahora está en el paso ${currentSteps}. ` +
+            `Todavía faltan ${stillMissing} paso${stillMissing > 1 ? "s" : ""} para llegar.`,
+            "warning"
+          );
+        }
+      } else {
+        setMessage(
+          "🎉 ¡Meta alcanzada! El robot completó exactamente 5 pasos.",
+          "success"
+        );
+
+        if (previousSteps === 0) {
+          showValidation(
+            "Instrucción correcta: “Da 5 pasos”. El robot llegó directamente a la puerta.",
+            "success"
+          );
+        } else {
+          showValidation(
+            `Secuencia correcta: el robot avanzó ${numberOfSteps} paso${numberOfSteps > 1 ? "s" : ""} más ` +
+            "y completó un total de 5 pasos.",
+            "success"
+          );
+        }
+
+        celebrate();
+      }
+
+      concept.style.display = "block";
+
+      setTimeout(() => {
+        isMoving = false;
+        setButtonsDisabled(false);
+      }, 650);
+    }
+
+    function resetActivity() {
+      if (isMoving) return;
+
+      currentSteps = 0;
+      robot.style.left = START_POSITION + "%";
+      concept.style.display = "none";
+      hideValidation();
+
+      setMessage(
+        "Pregunta al grupo: ¿Qué instrucción le darían al robot para llegar a la puerta?",
         "normal"
       );
     }
 
-    window.addEventListener("resize", actualizarRobot);
-
-    crearTablero();
-    mostrarComandos();
+    function celebrate() {
+      robot.animate(
+        [
+          { transform: "translateX(-50%) translateY(0) rotate(0deg)" },
+          { transform: "translateX(-50%) translateY(-15px) rotate(-4deg)" },
+          { transform: "translateX(-50%) translateY(0) rotate(0deg)" },
+          { transform: "translateX(-50%) translateY(-9px) rotate(4deg)" },
+          { transform: "translateY(0) rotate(0deg)" }
+        ],
+        { duration: 850 }
+      );
+    }
   </script>
-
 </body>
 </html>
